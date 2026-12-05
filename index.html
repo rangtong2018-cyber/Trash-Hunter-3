@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Trash Hunter</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:linear-gradient(#2b1d6e,#5b3fd6 45%,#12a67c) fixed;color:#1d1650;font:16px/1.5 Kanit,sans-serif}
+[hidden]{display:none!important}
+#cover,#cover h1,button{font-family:Kanit,sans-serif!important}
+main{max-width:460px;margin:auto;padding:16px 16px 110px;display:grid;gap:16px}
+h1,h2{margin:0;line-height:1.3}h1{font-size:1.8rem;font-weight:800;color:#fff;text-shadow:0 4px 0 #0004}h2{font-size:1.2rem;font-weight:800}
+header{text-align:center;color:#ffe45c}
+.hud{background:#ffffff1f;border:2px solid #ffffff55;border-radius:22px;padding:14px;color:#fff;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center}
+#hero{font-size:46px;animation:bounce 1s ease-in-out infinite alternate}
+.bar{height:14px;background:#0005;border-radius:9px;overflow:hidden}
+#xp{height:100%;width:0;background:linear-gradient(90deg,#ffe45c,#ff8a3d);transition:width .6s}
+.num{font-size:1.9rem;font-weight:800;color:#ffe45c;text-align:center;line-height:1.1}
+section{display:grid;gap:14px}
+.box{background:#fff;border-radius:22px;padding:16px;display:grid;gap:10px;box-shadow:0 7px 0 #0003;min-width:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid label{position:relative;cursor:pointer;text-align:center;border:3px solid #e4e0fa;border-radius:18px;padding:10px;display:grid;place-content:center;min-height:92px;transition:transform .15s}
+.grid label:active{transform:scale(.94)}
+.grid input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.grid label:has(:checked){border-color:#ff8a3d;background:#fff1d6;transform:scale(1.04)}
+.ico{font-size:36px;line-height:1.2}
+.shot{min-height:170px!important;border-style:dashed!important;background-size:cover;background-position:center}
+.shot.done{border-color:#12a67c!important;border-style:solid!important}
+.shot.done span{background:#12a67c;color:#fff;border-radius:99px;padding:2px 10px}
+.shot.done .ico{display:none}
+button{border:0;border-radius:16px;padding:10px;font-size:1rem;font-weight:600;background:#e4e0fa;color:#1d1650;cursor:pointer}
+button:active{transform:translateY(4px);box-shadow:none!important}
+button.go{background:linear-gradient(#ffb13d,#ff6a3d);color:#fff;font-size:1.35rem;font-weight:800;padding:14px;box-shadow:0 6px 0 #b83d1c}
+#msg{text-align:center;font-weight:600;color:#d1431c}
+#quota{text-align:center;font-size:1.3rem;letter-spacing:6px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:#1d1650;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:10px 6px calc(10px + env(safe-area-inset-bottom,0px))}
+nav button{background:transparent;color:#bfb6f5;font-size:.8rem;padding:8px 0;white-space:pre-line;line-height:1.4}
+nav button.on{background:#ffe45c;color:#1d1650}
+.pics{display:flex;gap:8px}.pics img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:16px;background:#f1effd;font-weight:600}
+.row:first-child{background:#ffe45c;font-size:1.2rem}
+.row.me{outline:3px solid #ff6a3d}
+#board{display:grid;gap:10px}
+ul{margin:0;padding-left:20px}
+.pop{position:fixed;top:-40px;z-index:30;font-size:26px;pointer-events:none;animation:pop 1.8s ease-in forwards}
+#cover.out{animation:warp .9s ease-in forwards;pointer-events:none}
+main.in>:not(nav){animation:rise .6s .45s cubic-bezier(.2,1.6,.4,1) backwards}
+main.in>.hud{animation-delay:.6s}main.in>section{animation-delay:.75s}
+@keyframes warp{25%{transform:scale(.9)}to{transform:scale(4);opacity:0;filter:blur(10px)}}
+@keyframes rise{from{opacity:0;transform:translateY(60px) scale(.8)}}
+.faces{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.faces button{font-size:1.5rem;padding:4px}.faces button.on{background:#ffe45c;outline:3px solid #ff6a3d}
+input:not([type=file]):not([type=radio]),select,textarea{font:inherit;padding:10px 14px;border:3px solid #e4e0fa;border-radius:14px;min-width:0;width:100%;box-sizing:border-box;background:#fff;color:#1d1650}
+.panel{margin:0 auto;max-width:340px;text-align:left}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stats div{background:#f1effd;border-radius:16px;padding:10px;text-align:center}
+.stats b{display:block;font-size:1.6rem}
+@keyframes bounce{to{transform:translateY(-7px) rotate(6deg)}}
+@keyframes pop{to{transform:translateY(110vh) rotate(600deg)}}
+#cover use,#cover circle{transform-box:fill-box;transform-origin:50% 100%}
+#cover use[href="#cloud"]{animation:drift 9s ease-in-out infinite alternate;filter:drop-shadow(0 6px 4px #0002)}
+#cover use[href="#cloud"]+use[href="#cloud"]{animation-duration:13s;animation-direction:alternate-reverse}
+#cover svg>circle{transform-origin:center;animation:sun 3s ease-in-out infinite alternate;filter:drop-shadow(0 0 18px #ffd23f)}
+#cover svg>use[href="#tree"],#cover svg>use[href="#pine"]{animation:sway 3.5s ease-in-out infinite alternate;filter:drop-shadow(8px 6px 3px #0004)}
+#cover svg>use[href="#pine"]{animation-duration:4.6s;animation-delay:-2s}
+#cover svg>use[y="580"],#cover svg>use[y="590"],#cover svg>use[y="600"]{opacity:.8}
+#start{animation:bob 1.4s ease-in-out infinite alternate}
+#cover h1{animation:bob 2.5s ease-in-out infinite alternate;text-shadow:0 3px 0 #fff,0 9px 10px #0004!important}
+#cover::before,#cover::after{content:"🍃";position:absolute;top:-40px;left:18%;font-size:28px;z-index:2;pointer-events:none;animation:fall 7s linear infinite}
+#cover::after{content:"🍂";left:68%;font-size:22px;animation-duration:10s;animation-delay:-4s}
+@keyframes drift{from{transform:translateX(-30px)}to{transform:translateX(45px)}}
+@keyframes sun{to{transform:scale(1.15)}}
+@keyframes sway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+@keyframes bob{to{transform:translateY(-8px)}}
+@keyframes fall{to{transform:translate(90px,110vh) rotate(540deg)}}
+.timer{font-weight:800;font-size:1.3rem;text-align:center;font-variant-numeric:tabular-nums}
+.q .bar{background:#e4e0fa}.q .bar div{height:100%;background:linear-gradient(90deg,#12a67c,#8fe388)}
+.msgbox{background:#f1effd;border-radius:14px;padding:10px;overflow-wrap:anywhere}
+button{position:relative;overflow:hidden;transition:transform .12s,filter .2s}
+button:hover{filter:brightness(1.07)}
+.rip{position:absolute;border-radius:50%;background:#fff9;transform:scale(0);animation:rip .6s ease-out forwards;pointer-events:none}
+@keyframes rip{to{transform:scale(3.5);opacity:0}}
+main.in section.swap{animation:swap .45s cubic-bezier(.2,1.4,.4,1) 0s both}
+@keyframes swap{from{opacity:0;transform:translateX(var(--dx,40px)) scale(.95)}}
+nav button.on{animation:tab .45s cubic-bezier(.2,1.8,.4,1)}
+@keyframes tab{from{transform:translateY(10px) scale(.8)}}
+.num.bump{animation:bump .55s}
+@keyframes bump{40%{transform:scale(1.5) rotate(-6deg)}}
+.grid label:has(:checked) .ico{animation:wiggle .5s}
+@keyframes wiggle{25%{transform:rotate(-14deg) scale(1.25)}60%{transform:rotate(12deg) scale(1.25)}}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+#board .row{animation:swap .4s cubic-bezier(.2,1.4,.4,1) backwards}
+#board .row:nth-child(2){animation-delay:.07s}#board .row:nth-child(3){animation-delay:.14s}#board .row:nth-child(n+4){animation-delay:.21s}
+#pv{position:fixed;inset:0;z-index:40;background:#000b;overflow-y:auto;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));box-sizing:border-box}
+#pv>.box{max-width:460px;margin:0 auto;animation:swap .35s cubic-bezier(.2,1.4,.4,1)}
+#notice{background:#ffe9e6;border:3px solid #d1431c}
+.av{border-radius:50%;object-fit:cover;vertical-align:middle;border:2px solid #fff;box-shadow:0 2px 0 #0003}
+.prow{display:flex;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:16px;background:#f1effd;font-weight:600;cursor:pointer}
+</style>
+</head>
+<body>
+
+<div id="cover" style="position:fixed;inset:0;z-index:20;overflow-x:hidden;overflow-y:auto;background:linear-gradient(#8fd8f5,#e4f8e8);color:#12452f;text-align:center">
+<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMax slice" style="position:absolute;inset:0;width:100%;height:100%" aria-hidden="true">
+<defs>
+<g id="tree"><rect x="-7" y="-50" width="14" height="52" fill="#8a5a36"/><circle cx="-22" cy="-62" r="28" fill="#2f8f4e"/><circle cx="22" cy="-62" r="28" fill="#2f8f4e"/><circle cx="0" cy="-90" r="34" fill="#43aa5c"/></g>
+<g id="pine"><rect x="-5" y="-22" width="10" height="24" fill="#7a4e30"/><path d="M0-130L28-80H-28ZM0-105L36-50H-36ZM0-76L43-20H-43Z" fill="#1f7048"/></g>
+<g id="cloud" fill="#fff"><circle r="18"/><circle cx="22" cy="-9" r="23"/><circle cx="48" r="17"/><rect width="48" height="18"/></g>
+</defs>
+<circle cx="330" cy="90" r="42" fill="#ffd23f"/>
+<use href="#cloud" x="35" y="110"/><use href="#cloud" x="270" y="210"/>
+<path d="M0 590Q110 500 230 580T400 555V800H0Z" fill="#a5dc86"/>
+<use href="#pine" x="35" y="600"/><use href="#pine" x="85" y="580"/><use href="#tree" x="335" y="590"/><use href="#pine" x="385" y="600"/>
+<path d="M0 670Q100 625 210 670T400 650V800H0Z" fill="#6cbf63"/>
+<use href="#tree" x="55" y="715"/><use href="#pine" x="125" y="690"/><use href="#pine" x="275" y="695"/><use href="#tree" x="350" y="720"/>
+<path d="M0 750Q200 710 400 750V800H0Z" fill="#3f9b52"/>
+<g font-size="30" text-anchor="middle"><text x="130" y="765">🌼</text><text x="200" y="750">🗑️</text><text x="270" y="770">🌷</text></g>
+</svg>
+<div style="position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;padding:6vh 20px 30px">
+<div style="font-size:60px;line-height:1.2">♻️</div>
+<h1 style="font-size:2.7rem;color:#12452f;text-shadow:0 3px 0 #fff">Trash Hunter</h1>
+<div style="font-size:1.5rem;font-weight:600">นักล่าเกมขยะ</div>
+<p style="margin:0;font-size:1.1rem;font-weight:600;background:#ffffffd9;border-radius:14px;padding:8px 16px">เก็บ ถ่าย ทิ้ง สะสมคะแนน<br>ชิงอันดับ 1 เพื่อโรงเรียนสะอาด</p>
+<button id="start" type="button" onclick="openLogin()" style="background:#ffd23f;color:#12302a;border:3px solid #fff;border-radius:99px;padding:12px 44px;font-size:1.3rem;font-weight:600;box-shadow:0 5px 0 #c99a00">▶ เริ่มเกม</button>
+<div id="login" class="box panel" hidden style="width:100%;box-sizing:border-box">
+<div class="grid"><button type="button" id="rp">🎮 ผู้เล่น</button><button type="button" id="rt">🛠️ ทีมงาน</button></div>
+<form id="fp" class="box" style="box-shadow:none;padding:0"><input id="user" maxlength="20" placeholder="ชื่อผู้เล่น" autocomplete="off"><input id="pass" type="password" maxlength="20" placeholder="รหัส (4 ตัวขึ้นไป)"><button class="go">เข้าเกม</button><small>ครั้งแรกระบบจะสมัครให้อัตโนมัติ อย่าใช้รหัสเดียวกับบัญชีอื่น</small></form>
+<form id="ft" class="box" style="box-shadow:none;padding:0" hidden><input id="staff" maxlength="30" placeholder="เช่น ทีมงานP'Bazuka" autocomplete="off"><input id="code" type="password" maxlength="20" placeholder="รหัสลับทีมงาน"><button class="go">เข้าระบบทีมงาน</button></form>
+<div id="lmsg" role="status" style="color:#d1431c;text-align:center"></div>
+</div>
+</div>
+</div>
+
+<main>
+<header><h1>Trash Hunter</h1><div>นักล่าเกมขยะ</div></header>
+<div class="hud" id="hud"><div id="hero"></div><div><b id="lv"></b><div class="bar"><div id="xp"></div></div><small id="next"></small></div><div><div class="num" id="pts">0</div><small>XP</small></div></div>
+<div class="box" id="notice" hidden></div>
+<div class="box"><div id="who" style="font-weight:800;text-align:center"></div><div class="timer" id="clock"></div><button type="button" id="logout">ออกจากระบบ</button></div>
+<section id="pPlay">
+<form class="box" id="form">
+<h2>🎯 เลือกเป้าหมาย</h2>
+<div class="grid">
+<label><input type="radio" name="type" value="10" data-n="ขวดพลาสติก" checked><div class="ico">🧴</div><b>ขวดพลาสติก</b><small>+10 XP</small></label>
+<label><input type="radio" name="type" value="10" data-n="กระป๋อง"><div class="ico">🥫</div><b>กระป๋อง</b><small>+10 XP</small></label>
+<label><input type="radio" name="type" value="8" data-n="กระดาษ"><div class="ico">📄</div><b>กระดาษ</b><small>+8 XP</small></label>
+<label><input type="radio" name="type" value="5" data-n="ซองขนม"><div class="ico">🍬</div><b>ซองขนม</b><small>+5 XP</small></label>
+<label><input type="radio" name="type" value="6" data-n="ถุงพลาสติก"><div class="ico">🛍️</div><b>ถุงพลาสติก</b><small>+6 XP</small></label>
+<label><input type="radio" name="type" value="6" data-n="โฟม"><div class="ico">📦</div><b>โฟม</b><small>+6 XP</small></label>
+<label><input type="radio" name="type" value="10" data-n="ขวดแก้ว"><div class="ico">🍾</div><b>ขวดแก้ว</b><small>+10 XP</small></label>
+<label><input type="radio" name="type" value="3" data-n="ขยะทั่วไป"><div class="ico">🗑️</div><b>ขยะทั่วไป</b><small>+3 XP</small></label>
+</div>
+<h2>⚡ ทำภารกิจ</h2>
+<div class="grid" style="grid-template-columns:1fr">
+<label class="shot"><input id="a" type="file" accept="image/*"><div class="ico">📸</div><span>แตะเพื่อถ่ายภาพ หรือเลือกรูปจากเครื่อง</span></label>
+</div>
+<div id="quota"></div>
+<small id="reset0" style="text-align:center"></small>
+<button class="go">🚀 ส่งภารกิจ!</button>
+<div id="msg" role="status"></div>
+</form>
+<div id="mine" class="box"></div>
+</section>
+<section id="pQuest"><div class="box"><h2>📜 เควสประจำรอบ</h2><small>นับเฉพาะภารกิจที่ทีมงานอนุมัติ ทำครบรับ XP โบนัส</small><div id="quests" style="display:grid;gap:12px"></div></div></section>
+<section id="pRank"><div class="box"><h2>🏆 อันดับนักล่า</h2><div id="board"></div></div></section>
+<section id="pProfile"><div class="box" style="text-align:center"><div id="face" style="font-size:72px"></div><h2 id="pname"></h2><div>เลือกตัวละคร</div><div class="faces" id="faces"></div><input id="pic" type="file" accept="image/*" hidden><button type="button" id="picb">📷 ใช้รูปจากเครื่องเป็นโปรไฟล์</button><button type="button" id="picx">ลบรูป (ใช้ตัวละครแทน)</button><div id="picm" role="status" style="font-weight:600;color:#12a67c"></div><small>รูปจะแสดงให้ผู้เล่นและทีมงานเห็น ห้ามใช้รูปใบหน้าผู้อื่นหรือภาพไม่เหมาะสม</small></div><div class="box"><h2>📊 สถิติของฉัน</h2><div class="stats" id="stats"></div></div></section>
+<section id="tCheck"><div class="box"><h2>✅ ตรวจสอบภารกิจ</h2><small>ดูภาพและประเภทขยะให้ตรงกันก่อนอนุมัติ</small></div><div id="queue" style="display:grid;gap:12px"></div></section>
+<section id="tReports"><div class="box"><h2>🚨 ปัญหาที่ได้รับแจ้ง</h2><div id="problems" style="display:grid;gap:10px"></div></div></section>
+<section id="tPlayers"><div class="box"><h2>👥 ผู้เล่นทั้งหมด</h2><small>แตะชื่อเพื่อดูโปรไฟล์ เตือน แบน หรือลบผู้เล่น</small><div id="plist" style="display:grid;gap:10px"></div></div></section>
+<section id="tURep"><div class="box"><h2>🚩 รายงานผู้เล่น</h2><small>รายงานที่ผู้เล่นส่งเกี่ยวกับผู้เล่นคนอื่น</small><div id="urep" style="display:grid;gap:10px"></div></div></section>
+<section id="sWin"><div class="box"><h2>📢 บอร์ดผู้ได้รับรางวัล</h2><div id="winners" style="display:grid;gap:10px"></div></div></section>
+<section id="sReward"><div class="box"><h2>🎁 ขั้นตอนรับรางวัล</h2><ul><li>แข่งรอบละ 7 วัน วันใหม่เริ่มเวลา 00:00 น.</li><li>ทุก 7 วัน ทีมงานจะโพสต์บอร์ดประกาศผู้ได้รับรางวัล</li><li>ผู้ที่ได้อันดับ 1 ตรวจชื่อบนบอร์ด แล้วแสดงบัญชีของตัวเองกับทีมงานเพื่อรับรางวัล</li></ul></div></section>
+<section id="sReport"><form class="box" id="rform"><h2>✉️ แจ้งปัญหาหรือเสนอแนะ</h2><select id="kind"><option>รายงานปัญหา</option><option>ข้อเสนอแนะ</option></select><textarea id="text" rows="3" maxlength="300" placeholder="พิมพ์ข้อความ"></textarea><button class="go">ส่งข้อความ</button><div id="rmsg" role="status"></div></form></section>
+<section id="sGuide"><div class="box"><h2>💡 แนะนำระบบ</h2><ul><li><b>ผู้เล่น:</b> ถ่ายภาพขยะ 1 ชิ้น เลือกประเภท ส่งภารกิจ แล้วทิ้งลงถัง</li><li><b>ทีมงาน:</b> ตรวจภาพ อนุมัติหรือไม่ผ่าน และดูปัญหาที่แจ้งเข้ามา</li><li>ส่งได้วันละ 5 ภารกิจ ห้ามใช้ภาพซ้ำ ห้ามเทขยะออกมาเก็บใหม่</li><li>ใส่ถุงมือ ล้างมือหลังเก็บ เจอของมีคมหรือสารอันตรายให้แจ้งทีมงาน</li><li>ไม่ถ่ายติดใบหน้าผู้อื่น</li><li>แตะชื่อในหน้าอันดับเพื่อดูโปรไฟล์ หรือรายงานผู้เล่นที่ทำผิดกติกา</li><li>ทีมงานอาจเตือน แบน หรือลบผู้เล่นที่ละเมิดกติกา</li></ul></div></section>
+<section id="tIdeas"><div class="box"><h2>💬 ข้อเสนอแนะจากผู้เล่น</h2><div id="ideas" style="display:grid;gap:10px"></div></div></section>
+<nav id="nav"></nav>
+</main>
+<div id="pv" hidden><div class="box" id="pvb"></div></div>
+
+<div id="net" role="status" style="position:fixed;top:calc(6px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:50;background:#1d1650;color:#fff;border-radius:99px;padding:2px 12px;font-size:.75rem;white-space:nowrap;pointer-events:none"></div>
+<div id="toast" role="status" hidden style="position:fixed;top:calc(36px + env(safe-area-inset-top,0px));left:16px;right:16px;max-width:420px;margin:auto;z-index:50;background:#ffe45c;border-radius:16px;padding:10px;text-align:center;font-weight:600;box-shadow:0 6px 0 #0003"></div>
+
+<script>
+/* ===== ตั้งค่าฐานข้อมูลออนไลน์: วางค่าจาก Firebase ตรงนี้ =====
+   ถ้า databaseURL ว่าง เว็บจะทำงานแบบเดิม (เก็บในเครื่องเดียว) */
+const FIREBASE_CONFIG={
+  apiKey:"",
+  authDomain:"",
+  databaseURL:"",
+  projectId:"",
+  appId:""
+};
+</script>
+<script>
+const $=id=>document.getElementById(id),KEY='trashhunter2',DAY=864e5,ROUND=7*DAY;
+const FACES=['🦸','🧑‍🚀','🥷','🐱','🐼','🦊'];
+const QUESTS=[['🧴','เก็บขวดพลาสติก 20 ขวด','ขวดพลาสติก',20,100],['🥫','เก็บกระป๋อง 15 ใบ','กระป๋อง',15,80],['📄','เก็บกระดาษ 10 ชิ้น','กระดาษ',10,50],['🍬','เก็บซองขนม 10 ซอง','ซองขนม',10,40]];
+const midnight=t=>new Date(t).setHours(0,0,0,0);
+let S={start:midnight(Date.now()),users:{},items:[],hashes:[],notes:[]};
+const ONLINE=!!FIREBASE_CONFIG.databaseURL;
+if(!ONLINE)try{S=JSON.parse(localStorage.getItem(KEY))||S}catch(e){}
+S.phashes=S.phashes||[];S.reports=S.reports||[];
+let ready=!ONLINE,base={},db=null,fb=null,seen=null;
+const save=()=>{if(ONLINE)return push();try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}};
+if(!ONLINE)save();
+let me=null,staff=null;
+const round=t=>Math.floor((t-S.start)/ROUND);
+const mine=(u,r)=>S.items.filter(i=>i.u===u&&round(i.t)===r);
+const done=(list,type)=>list.filter(i=>i.s==='y'&&i.name===type).length;
+const score=(u,r)=>{const l=mine(u,r);return l.filter(i=>i.s==='y').reduce((a,i)=>a+i.p,0)+QUESTS.reduce((a,q)=>a+(done(l,q[2])>=q[3]?q[4]:0),0)};
+const ranking=r=>Object.keys(S.users).map(u=>[u,score(u,r)]).sort((a,b)=>b[1]-a[1]);
+const today=()=>S.items.filter(i=>i.u===me&&midnight(i.t)===midnight(Date.now())).length;
+function el(tag,text,cls){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
+function fill(id,list,empty){$(id).replaceChildren(...(list.length?list:[el('div',empty,'msgbox')]))}
+function button(text,cls,fn){const b=el('button',text,cls);b.type='button';b.onclick=fn;return b}
+function card(i,review){const d=el('div','','box');d.append(el('b',(review?i.u+' · ':'')+i.name+' · '+i.p+' XP'));const p=el('div','','pics'),m=el('img');m.src=i.img;m.alt='ภาพขยะ';p.append(m);
+d.append(p,el('small',new Date(i.t).toLocaleString('th-TH')+' · '+{w:'รอตรวจ',y:'อนุมัติแล้ว',n:'ไม่ผ่าน'}[i.s]));
+if(review)[['อนุมัติ','y','go'],['ไม่ผ่าน','n','']].forEach(([t,v,c])=>d.append(button(t,c,()=>{i.s=v;i.by=staff;save();draw();if(v==='y')party()})));return d}
+function note(n){const d=el('div','','msgbox');d.append(el('b',n.from+(n.ok?' · แก้ไขแล้ว':'')),el('div',n.text),el('small',new Date(n.t).toLocaleString('th-TH')));if(staff&&!n.ok)d.append(el('br'),button('ทำเครื่องหมายว่าจัดการแล้ว','',()=>{n.ok=true;save();draw()}));return d}
+function clock(){const now=Date.now(),r=round(now),two=n=>String(n).padStart(2,'0');
+const f=ms=>{const t=Math.max(0,Math.floor(ms/1000));return two(Math.floor(t/3600)%24)+':'+two(Math.floor(t/60)%60)+':'+two(t%60)};
+const left=S.start+(r+1)*ROUND-now;$('clock').textContent='⏳ รอบนี้เหลือ '+Math.floor(left/DAY)+' วัน '+f(left)+' ชม.';
+$('reset0').textContent='พลังรีเซ็ตเวลา 00:00 น. อีก '+f(new Date().setHours(24,0,0,0)-now)}
+let lastDay=midnight(Date.now());
+setInterval(()=>{clock();banTick();if(midnight(Date.now())!==lastDay){lastDay=midnight(Date.now());draw()}},1000);
+function draw(){clock();const r=round(Date.now());
+if(me){const u=S.users[me],l=mine(me,r),pts=score(me,r),lv=Math.floor(pts/50);
+$('who').textContent='ผู้เล่น: '+me;$('pname').textContent=me;$('hero').replaceChildren(av(u,46));$('face').replaceChildren(av(u,72));
+{const old=$('pts').textContent;$('pts').textContent=pts;if(old!=pts){$('pts').classList.remove('bump');void $('pts').offsetWidth;$('pts').classList.add('bump')}}$('lv').textContent='เลเวล '+(lv+1);$('xp').style.width=(pts%50)*2+'%';$('next').textContent='อีก '+(50-pts%50)+' XP เลเวลอัป';
+[...$('faces').children].forEach(b=>b.className=!u.photo&&b.textContent===u.face?'on':'');
+$('quota').textContent='⚡'.repeat(Math.max(0,5-today()))+'▫️'.repeat(Math.min(5,today()));
+$('mine').replaceChildren(el('h2','ภาพที่ส่ง'),...(l.length?l.map(i=>card(i)):[el('span','ยังไม่มีภาพในรอบนี้')]));
+$('quests').replaceChildren(...QUESTS.map(([ico,title,type,goal,bonus])=>{const n=Math.min(goal,done(l,type)),d=el('div','','msgbox q'),bar=el('div','','bar'),v=el('div');v.style.width=n/goal*100+'%';bar.append(v);d.append(el('b',ico+' '+title),bar,el('small',n+'/'+goal+' · '+(n>=goal?'✅ ได้รับ':'รางวัล')+' +'+bonus+' XP'));return d}));
+const box=(big,text)=>{const d=el('div');d.append(el('b',String(big)),el('span',text));return d};
+$('stats').replaceChildren(box(pts,'XP รอบนี้'),box(l.length,'ภารกิจที่ส่ง'),box(l.filter(i=>i.s==='y').length,'อนุมัติแล้ว'),box(l.filter(i=>i.s==='w').length,'รอตรวจ'))}
+if(staff)$('who').textContent='🛠️ '+staff;
+fill('board',ranking(r).map(([n,p],k)=>{const d=el('div','','row'+(n===me?' me':''));const s=el('span',(['🥇','🥈','🥉'][k]||k+1)+' ');s.append(av(S.users[n],28),' '+n+(banLeft(n)?' 🚫':''));d.append(s,el('span',p+' XP ›'));d.style.cursor='pointer';d.onclick=()=>openProfile(n);return d}),'ยังไม่มีผู้เล่น');
+const wins=[];for(let k=r-1;k>=0;k--){const top=ranking(k).filter(x=>x[1]>0),wait=S.items.some(i=>i.s==='w'&&round(i.t)===k);if(!top.length&&!wait)continue;const day=t=>new Date(t).toLocaleDateString('th-TH');const best=top.filter(x=>x[1]===top[0][1]).map(x=>x[0]).join(', ');
+wins.push(el('div','รอบ '+day(S.start+k*ROUND)+' ถึง '+day(S.start+(k+1)*ROUND-1)+' : '+(wait?'รอทีมงานตรวจให้ครบ':'🏆 '+best+' ('+top[0][1]+' XP)'),'msgbox'))}
+fill('winners',wins,'ประกาศผลเมื่อจบรอบแรก');
+notice();
+fill('plist',Object.keys(S.users).map(n=>{const d=el('div','','prow'),c=S.reports.filter(x=>x.target===n&&!x.ok).length;const s=el('span');s.append(av(S.users[n],28),' '+n+(banLeft(n)?' 🚫':''));d.append(s,el('span',(c?'🚩'+c+' ':'')+'›'));d.onclick=()=>openProfile(n);return d}),'ยังไม่มีผู้เล่น');
+fill('urep',S.reports.map(x=>{const d=el('div','','msgbox');d.append(el('b',(x.ok?'✅ ':'🚩 ')+x.from+' รายงาน '+x.target+' · '+x.kind),el('div',x.text||'(ไม่มีรายละเอียด)'),el('small',fmtT(x.t)),el('br'),button('ดูโปรไฟล์ผู้ถูกรายงาน','',()=>openProfile(x.target)));if(!x.ok)d.append(button('ทำเครื่องหมายว่าจัดการแล้ว','',()=>{x.ok=true;save();draw()}));return d}),'ยังไม่มีรายงานผู้เล่น');
+fill('queue',S.items.filter(i=>i.s==='w').map(i=>card(i,true)),'ไม่มีภาพรอตรวจ');
+fill('problems',S.notes.filter(n=>n.kind==='รายงานปัญหา').map(note),'ยังไม่มีปัญหาที่แจ้งเข้ามา');
+fill('ideas',S.notes.filter(n=>n.kind==='ข้อเสนอแนะ').map(note),'ยังไม่มีข้อเสนอแนะ')}
+const PLAYER=[['🎮\nเล่น','pPlay'],['📜\nเควส','pQuest'],['🏆\nอันดับ','pRank sWin'],['👤\nโปรไฟล์','pProfile'],['💡\nช่วยเหลือ','sReward sReport sGuide']];
+const TEAM=[['✅\nตรวจสอบ','tCheck'],['👥\nผู้เล่น','tPlayers'],['🚩\nรายงาน','tURep'],['🚨\nปัญหา','tReports sReport'],['💡\nระบบ','sGuide tIdeas sReward sWin']];
+function show(n){const menu=staff?TEAM:PLAYER,on=menu[n][1].split(' ');document.querySelectorAll('main section').forEach(s=>s.hidden=!on.includes(s.id));[...$('nav').children].forEach((b,k)=>b.className=k===n?'on':'');scrollTo(0,0);
+const dx=n>=(show.c||0)?'40px':'-40px';show.c=n;
+document.querySelectorAll('main section:not([hidden])').forEach(s=>{s.classList.remove('swap');if($('cover').hidden){s.style.setProperty('--dx',dx);void s.offsetWidth;s.classList.add('swap')}})}
+function enter(){$('nav').replaceChildren(...(staff?TEAM:PLAYER).map((m,k)=>button(m[0],'',()=>show(k))));$('hud').hidden=!!staff;$('msg').textContent=$('rmsg').textContent=$('lmsg').textContent='';draw();show(0);
+$('cover').classList.add('out');document.querySelector('main').classList.add('in');party();setTimeout(()=>$('cover').hidden=true,950)}
+function openLogin(){$('start').hidden=true;$('login').hidden=false;role(false)}
+function role(t){$('fp').hidden=t;$('ft').hidden=!t;$('rp').className=t?'':'go';$('rt').className=t?'go':'';$('lmsg').textContent=''}
+$('rp').onclick=()=>role(false);$('rt').onclick=()=>role(true);
+const hash=async data=>{try{return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data))).join('.')}catch(e){let a=5381,b=52711;const u=new Uint8Array(data);for(let i=0;i<u.length;i++){a=((a*33)^u[i])|0;b=(b*31+u[i])|0}return 'f'+(a>>>0)+'.'+(b>>>0)}};
+addEventListener('unhandledrejection',e=>{const m=$('lmsg');if(m)m.textContent='เกิดข้อผิดพลาด: '+(e.reason&&e.reason.message||e.reason)});
+$('fp').onsubmit=async e=>{e.preventDefault();const n=$('user').value.trim(),p=$('pass').value;
+if(!ready)return $('lmsg').textContent='กำลังเชื่อมต่อฐานข้อมูล รอสักครู่แล้วลองใหม่';
+if(!n||p.length<4)return $('lmsg').textContent='ใส่ชื่อ และรหัสอย่างน้อย 4 ตัว';
+if(n.startsWith('ทีมงาน')||n in Object.prototype)return $('lmsg').textContent='ใช้ชื่อนี้ไม่ได้';
+const h=await hash(new TextEncoder().encode(n+':'+p));
+if(!Object.hasOwn(S.users,n)){S.users[n]={h,face:FACES[0]};save()}else if(S.users[n].h!==h)return $('lmsg').textContent='รหัสไม่ถูกต้อง หรือชื่อนี้มีคนใช้แล้ว';
+me=n;staff=null;e.target.reset();enter()};
+$('ft').onsubmit=e=>{e.preventDefault();if(!ready)return $('lmsg').textContent='กำลังเชื่อมต่อฐานข้อมูล รอสักครู่แล้วลองใหม่';const TEAM_CODE='BZK2569',n=$('staff').value.trim();
+if(!n.startsWith('ทีมงาน')||n.length<7)return $('lmsg').textContent='พิมพ์คำว่า ทีมงาน ตามด้วยชื่อ';
+if($('code').value!==TEAM_CODE)return $('lmsg').textContent='รหัสลับทีมงานไม่ถูกต้อง';
+staff=n;me=null;e.target.reset();enter()};
+$('logout').onclick=()=>{closeProfile();me=staff=null;$('form').reset();const c=$('cover');c.hidden=false;c.classList.remove('out');document.querySelector('main').classList.remove('in');role(false);scrollTo(0,0)};
+FACES.forEach(f=>$('faces').append(button(f,'',()=>{delete S.users[me].photo;S.users[me].face=f;save();draw()})));
+$('rform').onsubmit=e=>{e.preventDefault();const text=$('text').value.trim();if(!text)return $('rmsg').textContent='พิมพ์ข้อความก่อนส่ง';S.notes.unshift({t:Date.now(),from:me||staff,kind:$('kind').value,text});save();$('text').value='';$('rmsg').textContent='ส่งแล้ว ขอบคุณครับ';draw()};
+async function read(f){const h=await hash(await f.arrayBuffer());const bm=await createImageBitmap(f),c=el('canvas'),s=Math.min(1,320/Math.max(bm.width,bm.height));c.width=bm.width*s;c.height=bm.height*s;c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
+const g=el('canvas');g.width=9;g.height=8;const gx=g.getContext('2d');gx.drawImage(c,0,0,9,8);const d=gx.getImageData(0,0,9,8).data,gr=[];
+for(let i=0;i<72;i++)gr.push(d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11);
+let p='';for(let r=0;r<8;r++)for(let k=0;k<8;k++)p+=gr[r*9+k]>gr[r*9+k+1]?'1':'0';
+return{h,p,src:c.toDataURL('image/jpeg',.7)}}
+const near=(a,b)=>{let n=0;for(let i=0;i<64;i++)if(a[i]!==b[i])n++;return n<=4};
+let busy=false;
+$('form').onsubmit=async e=>{e.preventDefault();if(busy||!me)return;const say=t=>$('msg').textContent=t,a=$('a').files[0],o=document.querySelector('[name=type]:checked'),u=me;
+const bn=banLeft(me);if(bn)return say('🚫 คุณถูกแบนอีก '+dur(bn.until-Date.now())+' เหตุผล: '+bn.reason);
+if(today()>=5)return say('วันนี้ส่งครบ 5 ครั้งแล้ว ส่งต่อได้หลัง 00:00 น.');
+if(!a)return say('ถ่ายหรือเลือกภาพขยะก่อนส่งภารกิจนะ 📸');
+busy=true;try{const x=await read(a);
+if(S.hashes.includes(x.h)||S.phashes.some(q=>near(q,x.p)))say('ภาพนี้ซ้ำหรือคล้ายกับภาพที่เคยส่งแล้ว กรุณาถ่ายภาพใหม่');
+else{S.hashes.push(x.h);S.phashes.push(x.p);S.items.unshift({t:Date.now(),u,name:o.dataset.n,p:+o.value,s:'w',img:x.src});
+if(save()){e.target.reset();party();say('🎉 ภารกิจสำเร็จ! รอทีมงานอนุมัติรับ XP')}else{S.items.shift();S.hashes.pop();S.phashes.pop();say('พื้นที่เก็บข้อมูลในเครื่องเต็ม แจ้งทีมงาน')}draw()}}
+catch(err){say('เปิดภาพไม่ได้ ลองใช้ไฟล์ JPG หรือ PNG')}busy=false};
+function party(){for(let k=0;k<24;k++){const c=el('span',['🎉','⭐','🍃','✨'][k%4],'pop');c.style.left=Math.random()*95+'%';c.style.animationDelay=Math.random()*.5+'s';document.body.append(c);setTimeout(()=>c.remove(),2500)}if(navigator.vibrate)navigator.vibrate(80)}
+function shot(){const i=$('a'),l=i.parentNode,f=i.files[0];l.style.backgroundImage=f?'url('+URL.createObjectURL(f)+')':'';l.classList.toggle('done',!!f)}
+$('a').onchange=shot;
+function av(u,px){if(u&&u.photo){const i=el('img','','av');i.src=u.photo;i.alt='รูปโปรไฟล์';i.style.cssText='width:'+px+'px;height:'+px+'px';return i}const s=el('span',u?u.face:'');s.style.fontSize=Math.round(px*.85)+'px';return s}
+$('picb').onclick=()=>$('pic').click();
+$('picx').onclick=()=>{if(!me)return;delete S.users[me].photo;save();$('picm').textContent='ลบรูปแล้ว ใช้ตัวละครแทน';draw()};
+$('pic').onchange=async e=>{const f=e.target.files[0],say=t=>$('picm').textContent=t;e.target.value='';if(!f||!me)return;
+try{const bm=await createImageBitmap(f),s=Math.min(bm.width,bm.height),c=el('canvas');c.width=c.height=160;c.getContext('2d').drawImage(bm,(bm.width-s)/2,(bm.height-s)/2,s,s,0,0,160,160);
+S.users[me].photo=c.toDataURL('image/jpeg',.8);if(!save()){delete S.users[me].photo;return say('พื้นที่เก็บข้อมูลเต็ม ลองใหม่อีกครั้ง')}say('เปลี่ยนรูปโปรไฟล์แล้ว 🎉');draw()}catch(err){say('เปิดรูปไม่ได้ ลองใช้ไฟล์ JPG หรือ PNG')}};
+const fmtT=t=>new Date(t).toLocaleString('th-TH');
+const dur=ms=>{const m=Math.max(1,Math.ceil(ms/60000)),h=Math.floor(m/60);return((h?h+' ชม. ':'')+(m%60?m%60+' นาที':'')).trim()};
+const banLeft=n=>{const b=S.users[n]&&S.users[n].ban;return b&&b.until>Date.now()?b:null};
+function banTick(){const t=$('bant');if(!t||!me)return;const b=banLeft(me);if(b)t.textContent='🚫 คุณถูกแบนส่งภารกิจ อีก '+dur(b.until-Date.now());else draw()}
+function notice(){const nb=$('notice');if(!me||!S.users[me]){nb.hidden=true;return}
+const u=S.users[me],b=banLeft(me),ws=(u.warns||[]).filter(w=>!w.seen);nb.hidden=!(b||ws.length);const out=[];
+if(b){const t=el('b','🚫 คุณถูกแบนส่งภารกิจ อีก '+dur(b.until-Date.now()));t.id='bant';out.push(t,el('div','เหตุผล: '+b.reason))}
+ws.forEach(w=>{const d=el('div','','msgbox');d.append(el('b','⚠️ คำเตือนจากทีมงาน'),el('div',w.reason),el('small',fmtT(w.t)),el('br'),button('รับทราบ','',()=>{w.seen=true;save();draw()}));out.push(d)});
+nb.replaceChildren(...out)}
+let pvUser=null;
+function openProfile(n){pvUser=n;renderProfile();$('pv').hidden=false;$('pv').scrollTop=0}
+function closeProfile(){$('pv').hidden=true;pvUser=null}
+function renderProfile(msg){const b=$('pvb'),u=S.users[pvUser],close=button('✕ ปิด','',closeProfile);
+if(!u){b.replaceChildren(close,el('b','ไม่พบผู้เล่นคนนี้ (อาจถูกลบแล้ว)'));return}
+const r=round(Date.now()),pts=score(pvUser,r),ban=banLeft(pvUser),rank=ranking(r).findIndex(x=>x[0]===pvUser)+1,
+ok=S.items.filter(i=>i.u===pvUser&&i.s==='y').length,reps=S.reports.filter(x=>x.target===pvUser),
+stat=(n,t)=>{const d=el('div');d.append(el('b',String(n)),el('span',t));return d},st=el('div','','stats'),
+face=(()=>{const f=el('div');f.append(av(u,72));return f})(),name=el('h2',pvUser),lv=el('div','เลเวล '+(Math.floor(pts/50)+1));
+st.append(stat(pts,'XP รอบนี้'),stat('#'+rank,'อันดับ'),stat(mine(pvUser,r).length,'ภารกิจรอบนี้'),stat(ok,'อนุมัติทั้งหมด'));
+face.style.cssText='font-size:72px;text-align:center';name.style.textAlign=lv.style.textAlign='center';
+const out=[close,face,name,lv,st],m=el('div',msg||'');m.id='pvm';m.setAttribute('role','status');m.style.cssText='text-align:center;font-weight:600;color:#d1431c';
+if(ban)out.push(el('div','🚫 ถูกแบนอีก '+dur(ban.until-Date.now())+(staff?' · เหตุผล: '+ban.reason:''),'msgbox'));
+const say=t=>$('pvm').textContent=t;
+if(staff){const ws=u.warns||[];
+out.push(el('h2','🛠️ จัดการผู้เล่น'),el('small','คำเตือนที่เคยได้รับ '+ws.length+' ครั้ง'));
+ws.slice(-3).forEach(w=>out.push(el('div','⚠️ '+w.reason+' · '+fmtT(w.t),'msgbox')));
+out.push(el('h2','🚩 รายงานจากผู้อื่น ('+reps.length+')'));
+if(!reps.length)out.push(el('div','ยังไม่มีรายงาน','msgbox'));
+reps.forEach(x=>out.push(el('div',x.from+' · '+x.kind+(x.text?' · '+x.text:'')+' · '+fmtT(x.t)+(x.ok?' ✅':''),'msgbox')));
+const why=el('textarea');why.rows=2;why.maxLength=200;why.placeholder='เหตุผล (จำเป็น)';
+const hrs=el('select');[[1,'1 ชั่วโมง'],[3,'3 ชั่วโมง'],[12,'12 ชั่วโมง'],[24,'1 วัน'],[72,'3 วัน'],[168,'7 วัน']].forEach(([v,t])=>{const o=el('option',t);o.value=v;if(v===3)o.selected=true;hrs.append(o)});
+const need=()=>{const t=why.value.trim();if(!t)say('ใส่เหตุผลก่อน');return t};
+let armed=false;const del=button('🗑️ ลบผู้เล่น','',()=>{if(!armed){armed=true;del.textContent='กดอีกครั้งเพื่อยืนยันการลบ';setTimeout(()=>{armed=false;del.textContent='🗑️ ลบผู้เล่น'},4000);return}
+const n=pvUser;delete S.users[n];S.items=S.items.filter(i=>i.u!==n);save();closeProfile();draw()});
+out.push(why,el('div','ระยะเวลาแบน'),hrs,
+button('⚠️ ส่งคำเตือน','',()=>{const t=need();if(!t)return;(u.warns=u.warns||[]).push({t:Date.now(),reason:t,by:staff,seen:false});save();draw();renderProfile('ส่งคำเตือนแล้ว')}),
+button('🚫 แบนผู้เล่น','go',()=>{const t=need();if(!t)return;u.ban={until:Date.now()+hrs.value*36e5,reason:t,by:staff,t:Date.now()};save();draw();renderProfile('แบนแล้ว '+hrs.selectedOptions[0].textContent)}));
+if(ban)out.push(button('✅ ปลดแบน','',()=>{delete u.ban;save();draw();renderProfile('ปลดแบนแล้ว')}));
+if(u.photo)out.push(button('🖼️ ลบรูปโปรไฟล์','',()=>{delete u.photo;save();draw();renderProfile('ลบรูปโปรไฟล์แล้ว')}));
+out.push(del)}
+else if(me&&pvUser!==me){out.push(el('h2','🚩 รายงานผู้เล่นคนนี้'));
+const kind=el('select');['ใช้ภาพซ้ำ','ส่งภาพที่ไม่ใช่ขยะ','ชื่อหรือโปรไฟล์ไม่เหมาะสม','พฤติกรรมไม่เหมาะสม','อื่นๆ'].forEach(t=>kind.append(el('option',t)));
+const tx=el('textarea');tx.rows=2;tx.maxLength=200;tx.placeholder='รายละเอียดเพิ่มเติม (ถ้ามี)';
+out.push(kind,tx,button('ส่งรายงาน','go',()=>{
+if(banLeft(me))return say('คุณถูกแบนอยู่ จึงรายงานไม่ได้');
+if(S.reports.some(x=>x.from===me&&x.target===pvUser&&!x.ok))return say('คุณรายงานผู้เล่นคนนี้ไปแล้ว รอทีมงานตรวจสอบ');
+S.reports.unshift({t:Date.now(),from:me,target:pvUser,kind:kind.value,text:tx.value.trim(),ok:false});save();tx.value='';say('ส่งรายงานแล้ว ขอบคุณที่ช่วยดูแล')}))}
+b.replaceChildren(...out,m)}
+$('form').onreset=()=>setTimeout(shot);
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;const r=b.getBoundingClientRect(),s=Math.max(r.width,r.height),d=el('span','','rip');d.style.cssText='width:'+s+'px;height:'+s+'px;left:'+(e.clientX-r.left-s/2)+'px;top:'+(e.clientY-r.top-s/2)+'px';b.append(d);setTimeout(()=>d.remove(),600);if(navigator.vibrate)navigator.vibrate(15)});
+['lmsg','msg','rmsg'].forEach(i=>new MutationObserver(()=>{const m=$(i),t=m.textContent;if(t&&!/🎉|ส่งแล้ว/.test(t)){m.classList.remove('shake');void m.offsetWidth;m.classList.add('shake')}}).observe($(i),{childList:true,characterData:true,subtree:true}));
+
+/* ===== ซิงก์ข้อมูลแบบเรียลไทม์ ===== */
+const enc=s=>encodeURIComponent(s).replace(/\./g,'%2E'),dec=decodeURIComponent;
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const LISTS=['items','notes','reports'];
+function flat(){const o={},rec=(path,x)=>Object.keys(x).forEach(f=>{if(f!=='id'&&x[f]!==undefined)o[path+'/'+f]=JSON.stringify(x[f])});
+Object.keys(S.users).forEach(n=>rec('users/'+enc(n),S.users[n]));
+LISTS.forEach(k=>S[k].forEach(x=>{if(!x.id)x.id=newId();rec(k+'/'+x.id,x)}));
+S.hashes.forEach((h,i)=>rec('hashes/'+enc(h),{h,p:S.phashes[i]||''}));return o}
+function push(){if(!db)return false;const now=flat(),up={},alive=new Set(Object.keys(now).map(k=>k.split('/').slice(0,2).join('/')));
+Object.keys(now).forEach(k=>{if(now[k]!==base[k])up[k]=JSON.parse(now[k])});
+Object.keys(base).forEach(k=>{if(k in now)return;const rec=k.split('/').slice(0,2).join('/');up[alive.has(rec)?k:rec]=null});
+base=now;if(Object.keys(up).length)fb.update(fb.ref(db,'trashhunter'),up).catch(e=>toast('บันทึกขึ้นออนไลน์ไม่สำเร็จ: '+e.message));return true}
+let toastTimer;
+function toast(t){const b=$('toast');b.textContent=t;b.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>b.hidden=true,4000)}
+// อัปเดตออบเจกต์เดิม เพื่อให้ปุ่มบนหน้าจอยังชี้ข้อมูลล่าสุด
+const into=(old,data)=>{const o=old||{};Object.keys(o).forEach(k=>delete o[k]);return Object.assign(o,data)};
+function apply(d){d=d||{};const users={};
+Object.entries(d.users||{}).forEach(([k,v])=>{const n=dec(k);if(v.h)users[n]=into(Object.hasOwn(S.users,n)&&S.users[n],v)});S.users=users;
+LISTS.forEach(k=>{const old=new Map(S[k].map(x=>[x.id,x]));S[k]=Object.entries(d[k]||{}).filter(([,v])=>v.t).map(([id,v])=>into(old.get(id),{...v,id})).sort((a,b)=>b.t-a.t)});
+const hs=Object.values(d.hashes||{});S.hashes=hs.map(x=>x.h);S.phashes=hs.map(x=>x.p||'');
+if(d.start)S.start=d.start;base=flat();alerts();
+if(me&&!Object.hasOwn(S.users,me)){$('logout').onclick();toast('บัญชีนี้ถูกลบแล้ว');return}
+if(me||staff){draw();if(!$('pv').hidden&&![...$('pvb').querySelectorAll('textarea')].some(t=>t.value||t===document.activeElement))renderProfile()}}
+// แจ้งเตือนเมื่อมีของใหม่เข้ามา
+function alerts(){const now=new Map();S.items.forEach(i=>now.set(i.id,{kind:'item',x:i,s:i.s}));S.notes.forEach(n=>now.set(n.id,{kind:'note',x:n}));S.reports.forEach(r=>now.set(r.id,{kind:'report',x:r}));
+if(seen)now.forEach(({kind,x,s},id)=>{const old=seen.get(id);
+if(staff&&!old){toast(kind==='item'?'📸 '+x.u+' ส่งภารกิจใหม่ ('+x.name+')':kind==='note'?'✉️ '+x.from+': '+x.text:'🚩 '+x.from+' รายงาน '+x.target);if(navigator.vibrate)navigator.vibrate(150)}
+if(me&&kind==='item'&&x.u===me&&old&&old.s==='w'&&s!=='w'){toast(s==='y'?'🎉 ภารกิจ'+x.name+'ได้รับอนุมัติ +'+x.p+' XP':'ภารกิจ'+x.name+'ไม่ผ่าน');if(s==='y')party()}});
+seen=now}
+async function connect(){const net=$('net');net.textContent='🟡 กำลังเชื่อมต่อ...';
+try{const url='https://www.gstatic.com/firebasejs/10.12.2/firebase-';
+const[a,d]=await Promise.all([import(url+'app.js'),import(url+'database.js')]);fb=d;db=d.getDatabase(a.initializeApp(FIREBASE_CONFIG));
+const fail=e=>{net.textContent='🔴 เชื่อมต่อไม่ได้';toast('อ่านฐานข้อมูลไม่ได้: '+e.message)};
+await d.runTransaction(d.ref(db,'trashhunter/start'),v=>v||midnight(Date.now()));
+d.onValue(d.ref(db,'trashhunter'),s=>{apply(s.val());ready=true},fail);
+d.onValue(d.ref(db,'.info/connected'),s=>net.textContent=s.val()?'🟢 ออนไลน์ เรียลไทม์':'🔴 ออฟไลน์')}
+catch(e){net.textContent='🔴 เชื่อมต่อไม่ได้';toast('เชื่อมต่อฐานข้อมูลไม่ได้: '+e.message)}}
+if(ONLINE)connect();else $('net').textContent='⚪ โหมดเครื่องเดียว';
+</script>
+</body>
+</html>
